@@ -31,7 +31,7 @@ def comprova(codi):
 
 def test_rf01_rf02():
     comprova("""
-    assert.equal(j.x,400); assert.equal(j.punts,0); assert.equal(j.vides,1);
+    assert.equal(j.x,400); assert.equal(j.punts,0); assert.equal(j.vides,3);
     j.x=20; pas(j,1,-1); assert.equal(j.x,18);
     j.x=780; pas(j,0.1,1); assert.equal(j.x,782);
     """)
