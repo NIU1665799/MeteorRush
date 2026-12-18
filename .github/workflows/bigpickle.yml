@@ -35,13 +35,30 @@ jobs:
           export PATH="$RUNNER_TEMP/cli/node_modules/.bin:$PATH"
           mkdir "$RUNNER_TEMP/perfil"
           oc() {
-            env -i HOME="$RUNNER_TEMP/perfil" PATH="$PATH" LANG=C.UTF-8 CI=true OPENCODE_CONFIG_CONTENT='{"permission":"deny","share":"disabled"}' timeout 180 opencode "$@"
+            env -i HOME="$RUNNER_TEMP/perfil" PATH="$PATH" LANG=C.UTF-8 CI=true OPENCODE_CONFIG_CONTENT='{"permission":"deny","share":"disabled"}' timeout 85 opencode "$@"
           }
           oc --version
           oc models | grep -i pickle || true
-          prompt="Revisa esta práctica de juego web a partir de los tres archivos adjuntos en el texto. No uses herramientas. Evalúa la versión final (RF07 sustituye la vida de RF01). El llamador aplica subpasos de hasta 1/120 s y el movimiento del teclado se gestiona fuera del motor. Distingue defectos demostrables, riesgos teóricos y cobertura de pruebas, especialmente puntuación, cambio de nivel, pausa, colisiones y escudo. Cita función, requisito y caso reproducible. Si no hace falta corregir nada crítico, dilo. Propón como máximo dos mejoras mínimas. Responde en español en menos de 300 palabras."
+          prompt="Revisa el juego final de los tres archivos siguientes. El llamador aplica dt <= 1/120 s. Di si hay algún defecto importante y sugiere una prueba concreta. Sin herramientas, en español, máximo 100 palabras."
           for fitxer in SPECIFICATIONS.md motor.js test_joc.py; do
             prompt="$(printf '%s\n---- %s ----\n' "$prompt" "$fitxer")"$'\n'"$(cat "$fitxer")"
           done
-          oc run --model opencode/big-pickle "$prompt" | tee "$RUNNER_TEMP/informe.txt"
-          test -s "$RUNNER_TEMP/informe.txt"
+          oc run --format json --print-logs --model opencode/big-pickle "$prompt" > "$RUNNER_TEMP/resp" 2> "$RUNNER_TEMP/diag" || echo "OpenCode status $?"
+          python - <<'PY'
+          from pathlib import Path
+          import os,json
+          tmp=Path(os.environ["RUNNER_TEMP"])
+          log=(tmp/"diag").read_text()
+          for line in [line for line in log.splitlines() if any(t in line.lower() for t in ["error","statuscode","retry","timeout","service=llm"])][-12:]:
+              print(line.split("requestBodyValues")[0][:400])
+          ok=False
+          for line in (tmp/"resp").read_text().splitlines():
+              try: event=json.loads(line)
+              except ValueError: continue
+              if event.get("type")=="text":
+                  print("REVISIO:",event["part"]["text"][:3000])
+                  ok=True
+              elif event.get("type")=="error":
+                  print("ERROR:",str(event.get("error"))[:500])
+          if not ok: raise SystemExit(1)
+          PY
