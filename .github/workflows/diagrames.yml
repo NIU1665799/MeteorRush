@@ -1,0 +1,52 @@
+name: Proves de Meteor Rush i dels diagrames Mermaid
+on:
+  push:
+    branches: [revisio-opencode]
+    paths: ['.github/workflows/diagrames.yml']
+permissions:
+  contents: read
+jobs:
+  revisio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Proves de la versió lliurada
+        run: |
+          python -m pip install -q -r requirements.txt
+          python -m pytest -q
+      - name: Verifica els dos diagrames amb Mermaid i Chromium
+        if: always()
+        run: |
+          npm install --prefix "$RUNNER_TEMP/mermaid" --no-fund --no-audit --silent mermaid@11 puppeteer-core@24
+          cp SPECIFICATIONS.md "$RUNNER_TEMP/mermaid"
+          cd "$RUNNER_TEMP/mermaid"
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import puppeteer from 'puppeteer-core';
+          const text=fs.readFileSync('SPECIFICATIONS.md','utf8');
+          const diagrams=text.split('```mermaid').slice(1).map(s=>s.split('```')[0].trim());
+          if(diagrams.length!==2) throw Error('Calen dos diagrames');
+          const browser=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+          try {
+            const page=await browser.newPage();
+            await page.addScriptTag({path:'node_modules/mermaid/dist/mermaid.min.js'});
+            for(const [i,d] of diagrams.entries()) {
+              const result=await page.evaluate(async (source,index)=>{
+                mermaid.initialize({startOnLoad:false});
+                const {svg}=await mermaid.render('diagrama'+index,source);
+                if(!svg.includes('<svg'))throw Error('Sense SVG');
+                return svg.length;
+              },d,i);
+              console.log(d.split('\n')[0],result,'OK');
+            }
+          } finally {await browser.close();}
+          JS
