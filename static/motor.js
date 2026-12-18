@@ -1,0 +1,29 @@
+function novaPartida() {
+  return {x:400, y:450, punts:0, vides:1, temps:0, meteorits:[], estat:'jugant'};
+}
+
+function pas(j, dt, direccio, aleatori=Math.random) {
+  if (j.estat !== 'jugant') return;
+  j.x = Math.min(782, Math.max(18, j.x + direccio * 400 * dt));
+  for (const m of j.meteorits) {
+    m.y += 180 * dt;
+    if (Math.hypot(j.x-m.x, j.y-m.y) <= 38) {
+      m.retirat = true;
+      j.vides--;
+      if (!j.vides) {
+        j.estat = 'fi';
+        j.meteorits = [];
+        return;
+      }
+    } else if (m.y > 520) {
+      j.punts++;
+      m.retirat = true;
+    }
+  }
+  j.meteorits = j.meteorits.filter(m => !m.retirat);
+  j.temps += dt;
+  if (j.temps >= 0.85 - 1e-10) {
+    j.temps -= 0.85;
+    j.meteorits.push({x:20 + aleatori()*760, y:-20});
+  }
+}
