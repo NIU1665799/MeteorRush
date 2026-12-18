@@ -1,0 +1,47 @@
+name: Revisió puntual amb OpenCode Big Pickle
+on:
+  push:
+    branches: [revisio-opencode]
+    paths: ['.github/workflows/bigpickle.yml']
+permissions:
+  contents: read
+jobs:
+  revisio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 4adb76850380fcb312554dcf76e72be3b2aaa4c3
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /SPECIFICATIONS.md
+            /static/motor.js
+            /tests/test_joc.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepara només els tres fitxers autoritzats
+        run: |
+          cd "$RUNNER_TEMP"
+          mkdir mostra
+          cp "$GITHUB_WORKSPACE/SPECIFICATIONS.md" "$GITHUB_WORKSPACE/static/motor.js" "$GITHUB_WORKSPACE/tests/test_joc.py" mostra/
+          sha256sum mostra/*
+          npm install --prefix "$RUNNER_TEMP/cli" --no-fund --no-audit opencode-ai
+      - name: Revisió de requisits i proves sense accés a eines ni a Git
+        run: |
+          cd "$RUNNER_TEMP/mostra"
+          export PATH="$RUNNER_TEMP/cli/node_modules/.bin:$PATH"
+          mkdir "$RUNNER_TEMP/perfil"
+          oc() {
+            env -i HOME="$RUNNER_TEMP/perfil" PATH="$PATH" LANG=C.UTF-8 CI=true OPENCODE_CONFIG_CONTENT='{"permission":"deny","share":"disabled"}' timeout 180 opencode "$@"
+          }
+          oc --version
+          oc models | grep -i pickle || true
+          prompt="Revisa esta práctica de juego web a partir de los tres archivos adjuntos en el texto. No uses herramientas. Evalúa la versión final (RF07 sustituye la vida de RF01). El llamador aplica subpasos de hasta 1/120 s y el movimiento del teclado se gestiona fuera del motor. Distingue defectos demostrables, riesgos teóricos y cobertura de pruebas, especialmente puntuación, cambio de nivel, pausa, colisiones y escudo. Cita función, requisito y caso reproducible. Si no hace falta corregir nada crítico, dilo. Propón como máximo dos mejoras mínimas. Responde en español en menos de 300 palabras."
+          for fitxer in SPECIFICATIONS.md motor.js test_joc.py; do
+            prompt="$(printf '%s\n---- %s ----\n' "$prompt" "$fitxer")"$'\n'"$(cat "$fitxer")"
+          done
+          oc run --model opencode/big-pickle "$prompt" | tee "$RUNNER_TEMP/informe.txt"
+          test -s "$RUNNER_TEMP/informe.txt"
