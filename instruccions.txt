@@ -1,0 +1,17 @@
+Meteor Rush · Opció 2
+
+Des de la carpeta que conté app.py, amb Python 3.11 i pip:
+
+python -m pip install -r requirements.txt
+python -m flask --app app run
+
+Obre http://127.0.0.1:5000/ al navegador.
+Prem Juga. Mou la nau amb les fletxes esquerra i dreta. Prem P per fer una pausa o continuar.
+Per aturar el servidor, prem Ctrl+C al terminal.
+
+Proves automàtiques (cal tenir Node.js disponible com a node per executar el motor JavaScript):
+python -m pytest -q
+
+Per consultar l'historial local des de la carpeta descomprimida:
+git clone ./MeteorRush.bundle ../MeteorRush-historial
+git -C ../MeteorRush-historial log --oneline
