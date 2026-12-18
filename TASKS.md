@@ -12,7 +12,7 @@ Les dependències indiquen què cal completar abans de cada tasca.
 ## Increment 2
 - [x] T07 · RF07 · Afegir vides i escut temporal. Depèn de T06.
 - [x] T08 · RF08 · Calcular nivell i velocitat. Depèn de T06.
-- [ ] T09 · RF09 · Desar i recuperar el rècord. Depèn de T06.
-- [ ] T10 · RF10 · Congelar el joc i reprendre'l amb P. Depèn de T07.
-- [ ] T11 · RF07–RF10 · Mostrar vides, escut, nivell, rècord i pausa. Depèn de T07–T10.
+- [x] T09 · RF09 · Desar i recuperar el rècord. Depèn de T06.
+- [x] T10 · RF10 · Congelar el joc i reprendre'l amb P. Depèn de T07.
+- [x] T11 · RF07–RF10 · Mostrar vides, escut, nivell, rècord i pausa. Depèn de T07–T10.
 - [ ] T12 · RF01–RF10 · Executar les proves de regressió i els nous escenaris. Depèn de T11.

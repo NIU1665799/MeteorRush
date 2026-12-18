@@ -34,3 +34,15 @@ function pas(j, dt, direccio, aleatori=Math.random) {
 
 function nivell(j) { return 1+Math.floor(j.punts/10); }
 function velocitat(j) { return 180+25*(nivell(j)-1); }
+
+function pausa(j) {
+  if (j.estat==='jugant') j.estat='pausa';
+  else if (j.estat==='pausa') j.estat='jugant';
+}
+
+function millorMarca(punts, magatzem) {
+  const clau='meteorRush.record';
+  const anterior=Number(magatzem.getItem(clau)) || 0;
+  if (punts>anterior) magatzem.setItem(clau,String(punts));
+  return Math.max(punts,anterior);
+}

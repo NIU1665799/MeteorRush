@@ -5,12 +5,15 @@
 <title>Meteor Rush</title>
 <link rel="stylesheet" href="/static/estil.css">
 <main>
-<header><h1>METEOR <em>RUSH</em></h1><div id="dades"><span>Punts <b id="punts">0</b></span></div></header>
+<header><h1>METEOR <em>RUSH</em></h1><div id="dades"><span>Punts <b id="punts">0</b></span>
+<span>Rècord <b id="record">0</b></span>
+<span>Vides <b id="vides">3</b></span>
+<span>Nivell <b id="nivell">1</b></span></div></header>
 <section>
 <canvas width="800" height="500" aria-label="Zona de joc amb la nau i els meteorits"></canvas>
 <div id="panell"><h2 id="titol">Meteor Rush</h2><p id="missatge">Esquiva els meteorits. Cada meteorit esquivat suma un punt.</p><button id="juga">Juga</button></div>
 </section>
-<footer><span><kbd>←</kbd> <kbd>→</kbd> Mou la nau</span></footer>
+<footer><span><kbd>←</kbd> <kbd>→</kbd> Mou la nau</span><span id="escut"></span><span><kbd>P</kbd> Pausa / Continua</span></footer>
 </main>
 <script src="/static/motor.js"></script>
 <script src="/static/joc.js"></script>

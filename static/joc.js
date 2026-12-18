@@ -4,6 +4,8 @@ const tecles = new Set();
 const estels = Array.from({length:160}, () => [Math.random()*800,Math.random()*500,Math.random()*1.5+.25]);
 let joc = novaPartida();
 joc.estat = 'inici';
+let record=0;
+try { record=millorMarca(0,window.localStorage); } catch { /* Emmagatzematge desactivat. */ }
 
 function cercle(x,y,r,color) {
   ctx.fillStyle = color;
@@ -44,7 +46,15 @@ function dibuixa() {
   ctx.fillStyle='#eef7ff';
   ctx.beginPath(); ctx.moveTo(0,-22); ctx.lineTo(19,16); ctx.lineTo(0,10); ctx.lineTo(-19,16); ctx.fill();
   cercle(0,0,6,'#2464bc');
+  if (joc.escut>0) {
+    cercle(0,0,31,'#70ffe631');
+    ctx.strokeStyle='#75fff2'; ctx.lineWidth=2; ctx.stroke();
+  }
   ctx.restore();
+  element('escut').textContent=joc.escut>0 ? 'Escut · '+joc.escut.toFixed(1)+' s' : '';
+  element('vides').textContent=joc.vides;
+  element('nivell').textContent=nivell(joc);
+  element('record').textContent=record;
   element('punts').textContent=joc.punts;
 }
 
@@ -55,6 +65,13 @@ function inicia() {
 }
 element('juga').onclick=inicia;
 window.addEventListener('keydown', e => {
+  if (e.code==='KeyP' && !e.repeat && ['jugant','pausa'].includes(joc.estat)) {
+    pausa(joc);
+    element('titol').textContent='Pausa';
+    element('missatge').textContent='Prem P per continuar';
+    element('juga').hidden=true;
+    element('panell').hidden=joc.estat!=='pausa';
+  }
   if (e.key==='ArrowLeft' || e.key==='ArrowRight') {
     e.preventDefault();
     tecles.add(e.key);
@@ -74,9 +91,14 @@ function fotograma(ara) {
       pas(joc,dt,direccio);
       temps-=dt;
     }
+    if (joc.punts>record) {
+      record=joc.punts;
+      try { record=millorMarca(record,window.localStorage); } catch { /* Mantén la marca en memòria. */ }
+    }
     if (joc.estat==='fi') {
+      element('juga').hidden=false;
       element('titol').textContent='Fi de partida';
-      element('missatge').textContent='Punts: '+joc.punts;
+      element('missatge').textContent='Punts: '+joc.punts+' · Rècord: '+record;
       element('juga').textContent='Torna a jugar';
       element('panell').hidden=false;
     }
