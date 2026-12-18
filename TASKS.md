@@ -7,7 +7,7 @@ Les dependències indiquen què cal completar abans de cada tasca.
 - [x] T03 · RF03, RF04 · Generar meteorits, moure'ls i comptar sortides. Depèn de T02.
 - [x] T04 · RF05, RF06 · Resoldre impactes, final i reinici. Depèn de T03.
 - [x] T05 · RF01–RF06 · Connectar el dibuix i els controls al motor. Depèn de T04.
-- [ ] T06 · RF01–RF06 · Verificar la pàgina i les regles del MVP amb pytest. Depèn de T05.
+- [x] T06 · RF01–RF06 · Verificar la pàgina i les regles del MVP amb pytest. Depèn de T05.
 
 ## Increment 2
 - [ ] T07 · RF07 · Afegir vides i escut temporal. Depèn de T06.
