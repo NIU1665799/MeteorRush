@@ -1,1 +1,1 @@
-./MeteorRush.bundle
+https://github.com/NIU1665799/MeteorRush
